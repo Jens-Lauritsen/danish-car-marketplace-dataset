@@ -1,142 +1,121 @@
-# 🇩🇰 Danish Car Marketplace Dataset
+# Danish used car listings — raw dataset
 
-A real-world dataset of **28,303 used car listings** scraped from the Danish market, last updated **June 5, 2026**. Designed for practicing data science on messy, real-world data.
+~28,000 car listings scraped from the danish market as of june 2026. this is the raw, messy version — unit suffixes mixed into values, danish decimal separators, empty fields, the whole thing. the point is to have something real to practice data cleaning and analysis on, not a tidy kaggle dataset that does half the work for you.
 
-> ⚠️ **This dataset is raw and uncurated.** Expect inconsistencies, mixed formats, and missing values — just like real data in the wild. A cleaned version is maintained in a [separate repository](#).
+if you want to jump straight into modeling with this data, check out [danish-used-car-price-prediction](https://github.com/Jens-Lauritsen/danish-used-car-price-prediction) — that repo walks through loading, cleaning, eda, and training a few models to predict listing prices.
 
-## 📊 Quick Stats
+## what's in the file
 
-|                   |                                               |
-| ----------------- | --------------------------------------------- |
-| **Listings**      | 28,303                                        |
-| **Columns**       | 17                                            |
-| **Price range**   | 1,500 kr – 12,000,000 kr (median: 169,500 kr) |
-| **Model years**   | 2006 – 2026 (mean: 2019)                      |
-| **Mileage range** | 1,000 km – 2,019,000 km (mean: ~104,000 km)   |
+[`raw_cars_filtered.csv`](./raw_cars_filtered.csv) — 28,303 rows, 17 columns.
 
-### Fuel Type Distribution
+| column              | what it is                               | example                                             |
+| ------------------- | ---------------------------------------- | --------------------------------------------------- |
+| `model`             | full model name (brand + variant + trim) | `VW Passat 2,0 TDi 170 Highline Variant DSG BMT 5d` |
+| `pris`              | asking price as a string                 | `39.900 kr`                                         |
+| `pris_int`          | price as integer (dkk)                   | `39900`                                             |
+| `modelar`           | model year                               | `2011`                                              |
+| `registrering`      | first registration (month/year)          | `5/2011`                                            |
+| `kilometertal`      | mileage                                  | `365.000 km`                                        |
+| `drivmiddel`        | fuel type                                | `Benzin` / `Diesel` / `El` / `Plug-in` / `Hybrid`   |
+| `braendstofforbrug` | fuel economy                             | `18,9 km/l`                                         |
+| `periodisk_afgift`  | periodic tax                             | `Ejerafgift 4.960 kr/år`                            |
+| `ydelse`            | horsepower                               | `170 hk`                                            |
+| `acceleration`      | 0–100 km/h                               | `Accel. 8,8 sek`                                    |
+| `geartype`          | transmission                             | `Automatisk gear` / `Manuelt gear`                  |
+| `traekvaegt`        | towing capacity                          | `1.800 kg trækvægt`                                 |
+| `doere`             | number of doors                          | `5`                                                 |
+| `scraped_at`        | when it was pulled                       | `2026-06-20 10:42:37`                               |
 
-| Fuel Type         | Count  |
-| ----------------- | ------ |
-| Benzin (Gasoline) | 10,711 |
-| El (Electric)     | 10,439 |
-| Diesel            | 4,530  |
-| Plug-in Hybrid    | 2,171  |
-| Hybrid            | 452    |
+## the data at a glance
 
-### Transmission
+- prices from 1,500 kr up to 12,000,000 kr (median ~170k)
+- model years 2006 → 2026
+- mileage anywhere from 1,000 to 2,000,000 km
+- fuel split: 10.7k benzin · 10.4k electric · 4.5k diesel · 2.2k plug-in hybrid · 450 hybrid
+- transmissions: ~19k automatic, ~9.4k manual
+- mostly 5-door cars
 
-| Type      | Count  |
-| --------- | ------ |
-| Automatic | 18,858 |
-| Manual    | 9,444  |
+## what makes it "dirty"
 
-## 📁 Dataset Structure
+the values aren't separated from their units — everything comes as a single string. you'll need to parse stuff like:
 
-The dataset is a single CSV file: [`raw_cars_filtered.csv`](./raw_cars_filtered.csv)
+```
+"365.000 km"     →  365000
+"39.900 kr"      →  39900
+"170 hk"         →  170
+"Accel. 8,8 sek" →  8.8
+"18,9 km/l"      →  18.9
+```
 
-### Columns
+also the danish locale uses `.` as a thousands separator and `,` as a decimal — so `18,9` means 18.9 and `365.000` means 365000. easy to trip on if you're not paying attention.
 
-| Column              | Description                             | Example                                             |
-| ------------------- | --------------------------------------- | --------------------------------------------------- |
-| `model`             | Full car model name (brand + variant)   | `VW Passat 2,0 TDi 170 Highline Variant DSG BMT 5d` |
-| `pris`              | Formatted price string                  | `39.900 kr`                                         |
-| `pris_int`          | Price as integer (DKK)                  | `39900`                                             |
-| `modelar`           | Model year                              | `2011`                                              |
-| `registrering`      | Registration date (month/year)          | `5/2011`                                            |
-| `kilometertal`      | Mileage                                 | `365.000 km`                                        |
-| `drivmiddel`        | Fuel / drivetrain type                  | `Diesel`, `El`, `Benzin`                            |
-| `braendstofforbrug` | Fuel consumption                        | `18,9 km/l`                                         |
-| `periodisk_afgift`  | Periodic tax                            | `Ejerafgift 4.960 kr/år`                            |
-| `ydelse`            | Horsepower                              | `170 hk`                                            |
-| `acceleration`      | 0–100 km/h time                         | `Accel. 8,8 sek`                                    |
-| `geartype`          | Transmission type                       | `Automatisk gear` / `Manuelt gear`                  |
-| `traekvaegt`        | Towing capacity                         | `1.800 kg trækvægt`                                 |
-| `doere`             | Number of doors                         | `5`                                                 |
-| `scraped_at`        | Timestamp when listing was scraped      | `2026-06-20 10:42:37`                               |
-| `updated_at`        | Timestamp when listing was last updated | `2026-06-20 10:42:37`                               |
-| `expires_at`        | Timestamp when listing expires          | `2026-12-17 10:42:37`                               |
-
-### Note on Locale
-
-The dataset uses **Danish number formatting**:
-
-- Thousand separator: `.` (dot) → `242.000 km`
-- Decimal separator: `,` (comma) → `18,9 km/l`
-- Values embed units and labels: `70 hk`, `Ejerafgift 1.860 kr/år`, `Automatisk gear`
-
-This is part of the cleaning challenge — you'll need to parse and normalize these fields before analysis.
-
-## 🧹 Cleaning Challenges
-
-This dataset is intentionally raw. Here's what you'll need to handle:
-
-- **Parse numeric values** out of formatted strings (`"242.000 km"` → `242000`)
-- **Handle Danish decimal/thousand separators** (`.` vs `,`)
-- **Extract horsepower** from `"170 hk"`, acceleration from `"Accel. 8,8 sek"`, towing from `"1.800 kg trækvægt"`
-- **Normalize fuel types** — group `El` / `Diesel` / `Benzin` / `Plug-in` / `Hybrid`
-- **Parse dates** from `MM/YYYY` format
-- **Handle missing values** (some fields are empty)
-- **Detect and handle outliers** in price, mileage, and year
-
-A **cleaned version** of this dataset (with parsed numerics, normalized categories, and fixed formatting) will be available in a separate repository.
-
-## 💡 Project Ideas
-
-### 1. Exploratory Data Analysis (EDA)
-
-What does the Danish used car market look like? Explore distributions of prices, mileage, model years, and how they vary by brand, fuel type, and transmission.
-
-### 2. Price Prediction
-
-Build a regression model to predict listing price from features like model year, mileage, fuel type, horsepower, and transmission. Compare linear regression, tree-based models, and neural networks.
-
-### 3. Diesel vs. Gasoline vs. Electric
-
-With nearly equal counts of gasoline (10,711) and electric (10,439) cars, this is a great dataset for comparative analysis:
-
-- How does depreciation differ between fuel types?
-- What's the price premium for electric cars at different price points?
-- How does mileage accumulation vary?
-
-### 4. Depreciation Curves
-
-Model how car value drops with age and mileage for different brands and fuel types. Does an electric car hold value differently than a diesel?
-
-### 5. Brand & Model Analysis
-
-- Which brands dominate the Danish market?
-- What's the most popular car per price bracket?
-- How do Danish preferences compare to other markets?
-
-### 6. Data Cleaning Pipeline
-
-Practice building a reproducible cleaning pipeline (Python/pandas, R/tidyverse, etc.) that handles the Danish locale quirks and produces clean, analysis-ready data.
-
-### 7. Dashboard / Visualization
-
-Create an interactive dashboard (Streamlit, Shiny, Tableau) exploring the Danish used car market by brand, fuel type, price range, and region.
-
-## 🚀 Getting Started
+## getting started
 
 ```python
 import pandas as pd
 
 df = pd.read_csv("raw_cars_filtered.csv")
-
-print(df.shape)
-print(df.dtypes)
-print(df["drivmiddel"].value_counts())
+df.head()
 ```
 
-## 📝 License
+everything is in danish so you'll want to map column names if that bothers you:
 
-This dataset is scraped from publicly available listings. Use it for educational and research purposes.
+```python
+col_map = {
+    "pris": "price",
+    "pris_int": "price_dkk",
+    "modelar": "model_year",
+    "registrering": "registered",
+    "kilometertal": "mileage_km",
+    "drivmiddel": "fuel",
+    "braendstofforbrug": "fuel_economy",
+    "periodisk_afgift": "tax",
+    "ydelse": "hp",
+    "acceleration": "accel_0_100",
+    "geartype": "transmission",
+    "traekvaegt": "towing_capacity",
+    "doere": "doors",
+}
+df = df.rename(columns=col_map)
+```
 
-## 🔗 Related Repositories
+## project ideas
 
-- **Cleaned Dataset** — Coming soon
+### build a price predictor
 
----
+train a model to estimate listing prices from mileage, year, horsepower, and fuel type. the `pris_int` column has a clean integer for you to target. tree-based models (random forest, xgboost) work well on this kind of data — r² around 0.89, off by ~25k dkk on average.
 
-_Data last scraped: June 20, 2026. Expiry dates extend to December 2026._
+### electric vs diesel vs gas deep-dive
+
+with ~10k electric and ~10k gasoline listings side by side, you can ask stuff like:
+
+- how does depreciation differ between fuel types?
+- what does the electric premium look like at different price brackets?
+- do ev owners put on fewer km per year?
+
+### depreciation curves
+
+plot price against age, split by brand or fuel type. fit a curve. compare how fast an audi holds value vs a renault, or an electric vs a diesel.
+
+### data cleaning pipeline
+
+write a reusable script that takes this raw csv and spits out a clean, analysis-ready version. good practice for structuring a data project properly — config, parsing, validation, output.
+
+### dashboard
+
+throw it into a streamlit app. let people filter by brand, fuel, price range, and see what's on the danish market right now.
+
+### brand & market analysis
+
+extract brand from the model column. figure out who dominates each price tier, how the market changed over model years, what features correlate with higher prices.
+
+## things to watch out for
+
+- a handful of listings have weird prices (12m dkk for what's probably a typo)
+- some fields are just empty
+- mileage has a few cars over 1.5m km — outliers or data entry errors?
+- the scraped/updated/expires timestamps are datetime, but `registrering` is just month/year as a string
+
+## related
+
+- [danish-used-car-price-prediction](https://github.com/Jens-Lauritsen/danish-used-car-price-prediction) — example project using this data: cleaning, EDA, and modeling car prices
